@@ -97,7 +97,7 @@ function currentClass(now = new Date()) {
 }
 function autoMode(now = new Date()) { const c = currentClass(now); return c ? (c[3] ? "open" : "work") : "lobby"; }
 // open gym: 5 minutes on the workout, 1 minute on the lobby, repeating
-const OPEN_WORK = 5, OPEN_LOBBY = 1;
+const OPEN_WORK = 5, OPEN_LOBBY = 1, OPEN_LAST_LOBBY = 6;
 function openPhase(startMin, now = new Date()) {
   const m = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const t = ((m - startMin) % (OPEN_WORK + OPEN_LOBBY) + (OPEN_WORK + OPEN_LOBBY)) % (OPEN_WORK + OPEN_LOBBY);
@@ -165,10 +165,17 @@ setInterval(() => { try { $("lobby").src = "lobby.html?t=" + Date.now(); } catch
 
 function render() {
   let want = override && override.until > Date.now() ? override.mode : autoMode();
+  const cl = currentClass();
+  // a real class always wins over an open gym (its workout window starts 30 seconds before class)
+  if (want === "open" && cl && !cl[3]) want = "work";
   if (want === "open") {
-    const c = currentClass();
-    const start = override && override.mode === "open" ? override.start : (c ? c[0] : 0);
-    want = openPhase(start);
+    const held = override && override.mode === "open";
+    const start = held ? override.start : (cl ? cl[0] : 0);
+    const now = new Date(); const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const endMin = held ? (override.until - mid) / 60000 : (cl ? cl[1] : null);
+    // the last 6 minutes of an open gym always show the lobby
+    want = endMin !== null && nowMin >= endMin - OPEN_LAST_LOBBY ? "lobby" : openPhase(start);
   }
   if (override && override.until <= Date.now()) { override = null; try { localStorage.removeItem(KEY); } catch (e) {} }
   // no slide for today: fall back to the lobby
