@@ -241,6 +241,7 @@ setInterval(() => {
         else if (c.cmd === "next") $("zr").onclick();
         else if (c.cmd === "prev") $("zl").onclick();
         else if (c.cmd === "reload") location.reload();
+        clearTimeout(hideT); $("bar").classList.add("hide");
       }
     }
     localStorage.setItem(STATE, JSON.stringify({ at: Date.now(), mode, manual: override ? override.mode : null, page: page + 1, pages: slides ? slides.length : 0 }));
