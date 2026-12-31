@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache Screen</title>
+<meta name="claude:search" content="A full screen display for the main room TV at a CrossFit gym. It shows the day's workout slide from Google Slides during class times and the lobby screen rotation between classes, switching by itself on the class schedule. Coaches tap the sides to change slides.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bk:#0A0A0A;--cr:#F8F7F4;--bl:#024AF8;--mu:#9a9a96}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;background:#000;color:var(--cr);overflow:hidden;font-family:'Barlow Condensed','Arial Narrow',sans-serif;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.view{position:fixed;inset:0;display:none}
+.view.on{display:block}
+#work{display:none;align-items:center;justify-content:center;background:#000}
+#work.on{display:flex}
+#stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
+#cv{display:block;width:100%;height:100%}
+#gifs{position:absolute;inset:0;pointer-events:none}
+#gifs img{position:absolute;display:block}
+#lobbyWrap{overflow:hidden;background:var(--bk)}
+#lobby{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block}
+#lobby a{color:var(--cr)}
+#cover{position:absolute;inset:0;z-index:3;background:transparent}
+.zone{position:fixed;top:0;bottom:0;width:30%;z-index:5}
+#zl{left:0}#zr{right:0}
+#msg{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;text-align:center;background:var(--bk);z-index:4;padding:6vw}
+#msg.on{display:flex}
+#msg b{font:400 clamp(48px,9vw,150px)/.9 'Bebas Neue',Impact,sans-serif}
+#msg b em{font-style:normal;color:var(--bl)}
+#msg p{font-weight:600;font-size:clamp(16px,2vw,30px);color:var(--mu);max-width:40em}
+#bar{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(10,10,10,.88);border:2px solid #2a2a2a;padding:10px;z-index:9;transition:opacity .4s}
+#bar.hide{opacity:0;pointer-events:none}
+#bar button{font:400 clamp(20px,2.2vw,34px)/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.06em;border:0;background:#222;color:var(--cr);padding:.45em 1em .35em;min-height:44px;cursor:pointer}
+#bar button.sel{background:var(--bl)}
+#bar span{font-weight:700;font-size:clamp(14px,1.4vw,22px);color:var(--mu);padding:0 8px;white-space:nowrap}
+#cnt{position:fixed;right:1.2vw;bottom:1.2vh;font-weight:700;font-size:clamp(12px,1.1vw,18px);color:#555;z-index:6}
+</style>
+
+<div id="work" class="view"><div id="stage"><img id="cv" alt="Today's workout"><div id="gifs"></div></div></div>
+<div id="lobbyWrap" class="view"><iframe id="lobby" src="lobby.html" sandbox="allow-scripts" title="Apache lobby screen"></iframe><div id="cover"></div></div>
+<div id="zl" class="zone"></div><div id="zr" class="zone"></div>
+<div id="msg"><b>APACHE<br><em>CROSSFIT</em></b><p id="msgp">Loading today's workout…</p></div>
+<div id="cnt"></div>
+<div id="bar" class="hide">
+  <button id="bW">WORKOUT</button><button id="bL">LOBBY</button><button id="bO">OPEN GYM</button><button id="bA">AUTO</button>
+  <span id="st"></span><button id="bF">FULL SCREEN</button>
+</div>
+
+<script type="module">
+{
+/* ===== SETTINGS. Class times come from PushPress Core: a nightly task saves the next 7 days into this page's
+   schedule.json file. The list below is only a backup for days the task hasn't filled in.
+   The screen shows the workout from 30 seconds before each class starts until 3 minutes before it ends,
+   then the lobby screen until the next class. Open Gym (from Core, or the OPEN GYM button) alternates
+   5 minutes on the workout and 1 minute on the lobby. ===== */
+const BACKUP = {
+  Mon: ["5:00","6:00","7:00","9:00","10:30","16:30","17:35","18:40"],
+  Tue: ["6:00","7:00","9:00","16:30","17:35","18:40"],
+  Wed: ["5:00","6:00","7:00","9:00","10:30","16:30","17:35"],
+  Thu: ["6:00","7:00","9:00","16:30","17:35","18:40"],
+  Fri: ["5:00","6:00","7:00","9:00","10:30","16:30","17:35"],
+  Sat: ["8:00","9:15"],
+  Sun: ["8:00","9:15"]
+};
+const BEFORE = 0.5, END_EARLY = 3, LENGTH = 60;
+const LOBBY = "https://claude.ai/artifact/LEuZjgVtLk1ErXDTmbwqQu"; // Apache lobby screen
+const KEY = "apacheScreenMode";
+
+const $ = id => document.getElementById(id);
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+let gifs = [];
+let slides = null, page = 0, stamp = null, sflPage = null, regPage = 0, lastKey = null, loaded = false;
+let override = null, mode = null;
+
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.until > Date.now()) override = s; } catch (e) {}
+
+/* ---------- schedule ---------- */
+const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const SCHED = {};   // ymd -> [{start, end}] from Core
+function windows(d) {
+  const core = SCHED[ymd(d)];
+  const list = core ? core.map(c => [mins(c.start), mins(c.end || c.start) + (c.end ? 0 : LENGTH), /strong|sfl/i.test(c.name || ""), /open\s*gym/i.test(c.name || "")])
+                    : (BACKUP[DAYS[d.getDay()]] || []).map(t => [mins(t), mins(t) + LENGTH, t === "10:30", false]);
+  return list.map(([a, b, sfl, open]) => open ? [a, b, false, true] : [a - BEFORE, b - END_EARLY, sfl, false]);
+}
+function currentClass(now = new Date()) {
+  const m = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const w = windows(now).filter(([a, b]) => m >= a && m < b);
+  return w.find(x => !x[3]) || w[0] || null;   // a class beats an open gym at the same time
+}
+function autoMode(now = new Date()) { const c = currentClass(now); return c ? (c[3] ? "open" : "work") : "lobby"; }
+// open gym: 5 minutes on the workout, 1 minute on the lobby, repeating
+const OPEN_WORK = 5, OPEN_LOBBY = 1;
+function openPhase(startMin, now = new Date()) {
+  const m = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const t = ((m - startMin) % (OPEN_WORK + OPEN_LOBBY) + (OPEN_WORK + OPEN_LOBBY)) % (OPEN_WORK + OPEN_LOBBY);
+  return t < OPEN_WORK ? "work" : "lobby";
+}
+function nextChange(now = new Date()) {
+  // time of the next switch between workout and lobby, so a manual choice lasts until then
+  const cur = autoMode(now); const t = new Date(now);
+  for (let i = 1; i < 48 * 120; i++) { t.setTime(now.getTime() + i * 30000); if (autoMode(t) !== cur) return t.getTime(); }
+  return now.getTime() + 3600000;
+}
+
+/* ---------- slides: a scheduled task saves today's slides as pictures in slides/ and lists them in today.json ---------- */
+const today = () => { const d = new Date(); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+async function getJSON(name) {
+  const r = await fetch(name + "?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function load() {
+  try {
+    const t = await getJSON("today.json");
+    if (!t || t.date !== ymd(new Date()) || !Array.isArray(t.slides) || !t.slides.length) {
+      slides = null; loaded = true; setStatus("No slide for " + today()); render(); return;
+    }
+    if (t.updated === stamp && slides) { setStatus("Up to date " + clock()); return; }
+    const same = slides && t.file === (slides.file);
+    const okSrc = x => /^slides\/[\w.-]+\.(png|jpg|jpeg|webp|gif)$/i.test(x);
+    const num = v => Math.max(0, Math.min(100, Number(v) || 0));
+    gifs = t.slides.map(x => (Array.isArray(x.gifs) ? x.gifs : []).filter(g => g && okSrc(String(g.src || "")))
+      .map(g => ({ src: String(g.src), x: num(g.x), y: num(g.y), w: num(g.w), h: num(g.h) })));
+    slides = t.slides.map(x => String(x.src || "")).filter(okSrc);
+    slides.file = t.file;
+    // preload so switching is instant
+    slides.forEach(src => { const im = new Image(); im.src = src + "?v=" + encodeURIComponent(t.updated || ""); });
+    stamp = t.updated;
+    sflPage = Number.isInteger(t.sfl) ? t.sfl : (slides.length > 1 ? 1 : null);
+    regPage = Number.isInteger(t.regular) ? t.regular : (sflPage === 0 && slides.length > 1 ? 1 : 0);
+    if (!same || page >= slides.length) { lastKey = null; page = regPage; }
+    loaded = true; setStatus("Updated " + clock()); render();
+  } catch (e) { loaded = true; setStatus("Couldn't load today's slides"); render(); }
+}
+function draw() {
+  if (!slides || mode !== "work") return;
+  const src = slides[page] + "?v=" + encodeURIComponent(stamp || "");
+  if ($("cv").getAttribute("src") !== src) {
+    $("cv").src = src;
+    const box = $("gifs"); box.textContent = "";
+    for (const g of (gifs[page] || [])) {
+      const im = document.createElement("img");
+      im.src = g.src + "?v=" + encodeURIComponent(stamp || "");
+      im.style.left = g.x + "%"; im.style.top = g.y + "%"; im.style.width = g.w + "%"; im.style.height = g.h + "%";
+      box.appendChild(im);
+    }
+  }
+  $("cnt").textContent = slides.length > 1 ? `${page + 1} / ${slides.length}` : "";
+}
+function showMsg(t) { $("msgp").textContent = t; $("msg").classList.add("on"); }
+function hideMsg() { $("msg").classList.remove("on"); }
+
+function ensureLobby() {}
+// the lobby copy refreshes itself; reload it every 30 minutes to pick up the newest copy
+setInterval(() => { try { $("lobby").src = "lobby.html?t=" + Date.now(); } catch (e) {} }, 30 * 60 * 1000);
+
+function render() {
+  let want = override && override.until > Date.now() ? override.mode : autoMode();
+  if (want === "open") {
+    const c = currentClass();
+    const start = override && override.mode === "open" ? override.start : (c ? c[0] : 0);
+    want = openPhase(start);
+  }
+  if (override && override.until <= Date.now()) { override = null; try { localStorage.removeItem(KEY); } catch (e) {} }
+  // no slide for today: fall back to the lobby
+  const m = want === "work" && !slides && loaded ? "lobby" : want;
+  mode = m;
+  const cc = currentClass();
+  const key = cc ? today() + ":" + cc[0] : null;
+  if (key && key !== lastKey && slides) { lastKey = key; page = cc[2] && sflPage !== null ? sflPage : regPage; }
+  if (override && override.mode === "open" && lastKey !== "open:" + override.start && slides) { lastKey = "open:" + override.start; page = regPage; }
+  $("work").classList.toggle("on", m === "work");
+  $("lobbyWrap").classList.toggle("on", m === "lobby");
+  $("zl").style.display = $("zr").style.display = m === "work" ? "block" : "none";
+  $("cnt").style.display = m === "work" ? "block" : "none";
+  if (m === "lobby") { hideMsg(); ensureLobby(); }
+  else if (slides) { hideMsg(); draw(); }
+  else showMsg("Loading today's workout…");
+  $("bW").classList.toggle("sel", !!override && override.mode === "work");
+  $("bL").classList.toggle("sel", !!override && override.mode === "lobby");
+  $("bO").classList.toggle("sel", !!override && override.mode === "open");
+  $("bA").classList.toggle("sel", !override);
+}
+function setStatus(t) { $("st").textContent = t; }
+
+/* ---------- controls ---------- */
+let hideT = null;
+function showBar() { $("bar").classList.remove("hide"); clearTimeout(hideT); hideT = setTimeout(() => $("bar").classList.add("hide"), 6000); }
+function hold(m) {
+  const now = new Date();
+  override = { mode: m, until: nextChange() };
+  if (m === "open") {
+    // open gym from the button: until the next class starts, 2 hours at most
+    const nm = now.getHours() * 60 + now.getMinutes();
+    const next = windows(now).filter(x => !x[3] && x[0] > nm).map(x => x[0])[0];
+    const cap = Date.now() + 2 * 3600000;
+    const nextAt = next !== undefined ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, next).getTime() : cap;
+    override = { mode: "open", until: Math.min(cap, nextAt), start: nm + now.getSeconds() / 60 };
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(override)); } catch (e) {}
+  render(); showBar();
+}
+$("bW").onclick = () => hold("work");
+$("bL").onclick = () => hold("lobby");
+$("bO").onclick = () => hold("open");
+$("bA").onclick = () => { override = null; try { localStorage.removeItem(KEY); } catch (e) {} load(); loadSchedule(); render(); showBar(); };
+$("bF").onclick = () => {
+  const el = document.documentElement;
+  try { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {}
+};
+$("zr").onclick = () => { if (slides && page < slides.length - 1) { page++; draw(); } showBar(); };
+$("zl").onclick = () => { if (slides && page > 0) { page--; draw(); } showBar(); };
+document.addEventListener("click", e => { if (!e.target.closest(".zone") && !e.target.closest("#bar")) showBar(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " ") $("zr").onclick();
+  if (e.key === "ArrowLeft") $("zl").onclick();
+});
+
+
+/* ---------- remote: remote.html (the iPad side in Web Sync) sends commands through localStorage ---------- */
+const CMD = "apacheScreenCmd", STATE = "apacheScreenState";
+let lastCmd = null;
+try { const c = JSON.parse(localStorage.getItem(CMD) || "null"); if (c) lastCmd = c.id; } catch (e) {}
+setInterval(() => {
+  try {
+    const c = JSON.parse(localStorage.getItem(CMD) || "null");
+    if (c && c.id !== lastCmd) {
+      lastCmd = c.id;
+      if (Date.now() - c.at < 60000) {
+        if (c.cmd === "work" || c.cmd === "lobby" || c.cmd === "open") hold(c.cmd);
+        else if (c.cmd === "auto") $("bA").onclick();
+        else if (c.cmd === "next") $("zr").onclick();
+        else if (c.cmd === "prev") $("zl").onclick();
+        else if (c.cmd === "reload") location.reload();
+      }
+    }
+    localStorage.setItem(STATE, JSON.stringify({ at: Date.now(), mode, manual: override ? override.mode : null, page: page + 1, pages: slides ? slides.length : 0 }));
+  } catch (e) {}
+}, 1000);
+
+/* ---------- schedule from Core (schedule.json, written nightly) ---------- */
+async function loadSchedule() {
+  try {
+    const j = await getJSON("schedule.json");
+    for (const k in (j.days || {})) {
+      const v = j.days[k];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) SCHED[k] = v.filter(c => c && /^\d{1,2}:\d{2}$/.test(c.start) && (!c.end || /^\d{1,2}:\d{2}$/.test(c.end)));
+    }
+  } catch (e) {}
+  render();
+}
+
+/* ---------- start ---------- */
+render();
+load(); loadSchedule();
+let day = ymd(new Date());
+setInterval(() => { if (ymd(new Date()) !== day) { day = ymd(new Date()); slides = null; page = 0; load(); loadSchedule(); } render(); }, 15000);
+setInterval(load, 2 * 60 * 1000);
+setInterval(loadSchedule, 30 * 60 * 1000);
+}
+</script>
+</body>
+</html>

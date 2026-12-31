@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache lobby screen</title>
+<meta name="claude:search" content="A full screen lobby TV display for a CrossFit gym that rotates through birthdays this week, upcoming class milestones and upcoming events with countdowns. Black, cream and bright blue with big condensed headline type, made to run on a TV through digital signage software.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#0A0A0A;--cr:#F8F7F4;--bl:#024AF8;--mu:#9a9a96;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;background:var(--bk);color:var(--cr);overflow:hidden;font-family:Barlow,system-ui,sans-serif}
+.stage{position:fixed;inset:0;display:grid;place-items:center}
+.tv{width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;position:relative;overflow:hidden;background:var(--bk);font-size:min(1vw,1.778vh)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s;display:grid;grid-template-rows:auto 1fr auto;padding:4.5em 5.5em 4em}
+.slide.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.rows{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;pointer-events:none}
+.rows div{font:9em/0.92 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;white-space:nowrap;color:var(--bl);opacity:.16;animation:drift 40s linear infinite}
+.rows div:nth-child(even){animation-direction:reverse;margin-left:-30em}
+@keyframes drift{to{transform:translateX(-25%)}}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative;font:700 1.9em 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.04em;color:var(--cr)}
+.top b{background:var(--bl);padding:.25em .7em}
+.top span{color:var(--mu)}
+h1{font:400 13em/0.88 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;position:relative;margin-top:.12em}
+h1 em{font-style:normal;color:var(--bl)}
+.foot{position:relative;display:flex;justify-content:space-between;align-items:end;font:600 1.7em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu)}
+.foot b{color:var(--cr);font:400 2em 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.02em}
+.foot{gap:2em}.foot>div:first-child{white-space:nowrap}
+.dots{display:flex;gap:.5em;flex:0 1 auto;min-width:0}.dots i{flex:0 1 2.2em;width:2.2em;min-width:.8em;height:.45em;background:#333}.dots i.on{background:var(--bl)}
+</style>
+<div class="stage"><div class="tv" id="tv">
+
+<style>
+.list{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2em 3em;align-content:center}
+.row{display:grid;border-top:.18em solid #2a2a2a;padding-top:.5em}
+.row .d{font:700 2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);justify-self:start}
+.row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 5.2em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.list.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:1em 2.2em}.list.dense .row .n{font-size:4em}.list.dense .row .d{font-size:1.7em}
+.row.today{border-color:var(--bl)}
+.row.today .d{color:var(--cr);background:var(--bl);padding:0 .3em}
+</style>
+
+<style>
+.fz{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5em;align-items:center}
+.fz .k{font:700 2.2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.05em}
+.fz h2{font:400 6.6em/0.92 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;margin:.1em 0 .25em}
+.fz h2 em{font-style:normal;color:var(--bl)}
+.fz p{font:500 2.2em/1.35 Barlow,system-ui,sans-serif;color:#d8d7d2;max-width:24em}
+.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em;align-content:center}
+.sk div{border:.15em solid #2a2a2a;padding:.3em .6em;font:400 2.7em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;color:#4a4a48}
+.sk div.on{background:var(--bl);border-color:var(--bl);color:var(--cr)}
+.sk .h{grid-column:1/-1;border:0;padding:0 0 .2em;font:700 1.9em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu);letter-spacing:.05em}
+</style>
+<section class="slide on" data-s="focus">
+  <div class="rows"><div>TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS</div><div>TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS</div><div>TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS</div><div>TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS</div><div>TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS TODAY'S FOCUS</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span id="fday">TODAY'S FOCUS</span></div>
+  <div class="fz" id="fz"></div>
+  <div class="foot"><div><b id="fline">Mechanics, consistency, then intensity</b></div><div class="dots"></div></div>
+</section>
+
+
+<style>
+.wx{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5em;align-items:center}
+.wx .k{font:700 2.2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.05em}
+.wx .t{display:flex;align-items:center;gap:.4em}
+.wx .t b{font:400 17em/0.85 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.wx .t svg{width:11em;height:11em}
+.wx .c{font:400 6em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;color:var(--bl)}
+.wx .m{font:700 2.4em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu);margin-top:.4em}
+.wd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2em}
+.wd div{background:#141414;border-top:.4em solid #2a2a2a;padding:1.4em 1em;text-align:center}
+.wd b{display:block;font:700 2.3em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--cr)}
+.wd svg{width:6em;height:6em;margin:.6em auto}
+.wd span{display:block;white-space:nowrap;font:400 5em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.wd i{display:block;font:normal 700 2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu);margin-top:.3em}
+</style>
+<section class="slide" data-s="wx">
+  <div class="rows"><div>WEATHER WEATHER WEATHER WEATHER WEATHER WEATHER</div><div>WEATHER WEATHER WEATHER WEATHER WEATHER WEATHER</div><div>WEATHER WEATHER WEATHER WEATHER WEATHER WEATHER</div><div>WEATHER WEATHER WEATHER WEATHER WEATHER WEATHER</div><div>WEATHER WEATHER WEATHER WEATHER WEATHER WEATHER</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span>TOMS RIVER WEATHER</span></div>
+  <div class="wx" id="wx"></div>
+  <div class="foot"><div><b id="wline"></b></div><div class="dots"></div></div>
+</section>
+
+
+<style>
+.baf{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4em;align-items:center}
+.baf h2{font:400 12em/0.88 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.baf h2 em{font-style:normal;color:var(--bl)}
+.baf .k{font:700 2.4em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.05em;margin-bottom:.3em}
+.baf p{font:500 2.4em/1.35 Barlow,system-ui,sans-serif;color:#d8d7d2;margin-top:.8em;max-width:22em}
+.baf .bq{display:flex;align-items:center;gap:1.4em;margin-top:1.4em}.baf .bq .q{background:var(--cr);padding:.5em;width:9em;height:9em;flex:none}.baf .bq .q svg,.baf .bq .q img,.baf .bq .q canvas{display:block;width:100%!important;height:100%!important}.baf .bq span{font:700 2.4em/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.04em}
+.baf .cd{background:var(--bl);text-align:center;padding:1.4em 1em}
+.baf .cd b{display:block;font:400 16em/0.85 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.baf .cd span{font:700 3em 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.05em}
+</style>
+<section class="slide" data-s="baf">
+  <div class="rows"><div>BRING A FRIEND BRING A FRIEND BRING A FRIEND BRING A FRIEND</div><div>BRING A FRIEND BRING A FRIEND BRING A FRIEND BRING A FRIEND</div><div>BRING A FRIEND BRING A FRIEND BRING A FRIEND BRING A FRIEND</div><div>BRING A FRIEND BRING A FRIEND BRING A FRIEND BRING A FRIEND</div><div>BRING A FRIEND BRING A FRIEND BRING A FRIEND BRING A FRIEND</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span>JAN 18 TO 24</span></div>
+  <div class="baf" id="baf"></div>
+  <div class="foot"><div><b>Better. Together. Forever.</b></div><div class="dots"></div></div>
+</section>
+
+
+<style>
+.nt{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4.5em;align-items:center}
+.nt .k{font:700 2.4em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.05em}
+.nt h2{font:400 10em/0.9 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;margin:.1em 0 .3em}
+.nt p{font:500 2.6em/1.35 Barlow,system-ui,sans-serif;color:#d8d7d2;max-width:22em}
+.nt .td{background:var(--bl);padding:2.2em 2em}
+.nt .td b{display:block;font:700 2.6em 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;margin-bottom:.4em}
+.nt .td span{display:block;font:400 5.6em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+</style>
+<section class="slide" data-s="tip">
+  <div class="rows"><div>NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION</div><div>NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION</div><div>NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION</div><div>NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION</div><div>NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION NUTRITION</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span>NUTRITION TIP</span></div>
+  <div class="nt" id="nt"></div>
+  <div class="foot"><div><b>Want help? Ask about nutrition coaching.</b></div><div class="dots"></div></div>
+</section>
+
+
+<style>
+.hsw{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:4em;align-items:center}
+.hsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em 3em;align-content:center}
+.hsl.dense{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hsl div{border-top:.04em solid #2a2a2a;padding-top:.1em;font:400 4.6em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsl.dense div{font-size:3.6em}
+.hsw{min-height:0;height:100%}
+.rv{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5em;align-items:center}
+.rv h2{font:400 13em/0.88 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.rv h2 em{font-style:normal;color:var(--bl)}
+.rv p{font:500 2.6em/1.35 Barlow,system-ui,sans-serif;color:#d8d7d2;margin-top:.8em}
+.rv .q{background:var(--cr);padding:1em;width:26em;height:26em}
+.rv .q svg{display:block;width:100%;height:100%}
+.rv .s{font:700 2.4em 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.05em;text-align:center;margin-top:.6em}
+.rvblue{background:var(--bl)}
+.rvblue .dots i{background:rgba(0,0,0,.35)}.rvblue .dots i.on{background:var(--cr)}
+.rvblue .rows div{color:#0A0A0A;opacity:.2}
+.rvblue .rv h2 em{color:var(--bk)}
+.rvblue .rv p{color:var(--cr)}
+.rvblue .top span{color:var(--cr)}
+.rvblue .top b{background:var(--bk)}
+.rvflip{grid-template-columns:auto minmax(0,1fr)!important}
+.rvflip>div:first-child{order:2}
+
+</style>
+<section class="slide" data-s="hs">
+  <div class="rows"><div>HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS</div><div>HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS</div><div>HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS</div><div>HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS</div><div>HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS HEAVY SWEATERS</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span id="hsm">HEAVY SWEATERS</span></div>
+  <div class="hsw"><h1>ALREADY<br><em>MADE IT</em></h1><div class="hsl" id="hsl"></div></div>
+  <div class="foot"><div><b>Results love consistency</b></div><div class="dots"></div></div>
+</section>
+<section class="slide" data-s="review" id="rvs">
+  <div class="rows" id="rvrows"><div>THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU</div><div>THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU</div><div>THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU</div><div>THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU</div><div>THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU THANK YOU</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span>GOOGLE REVIEWS</span></div>
+  <div class="rv" id="rvbox"><div><h2 id="rvh">LOVE IT<br><em>HERE?</em></h2><p id="rvp">A quick Google review helps more people in Toms River find us. It takes one minute.</p></div><div><div class="q" id="rvq"></div><div class="s">SCAN TO LEAVE A REVIEW</div></div></div>
+  <div class="foot"><div><b>Better. Together. Forever.</b></div><div class="dots"></div></div>
+</section>
+
+
+<style>
+.cb{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.cb .k{font:700 3em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.08em}
+.cb h2{font:400 13em/0.88 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;margin:.15em 0}
+.cb h2 em{font-style:normal;color:var(--bl);display:block}
+.cb p{font:500 2.8em/1.3 Barlow,system-ui,sans-serif;color:#d8d7d2;max-width:32em}
+.cf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.cf i{position:absolute;top:-4%;width:1.1em;height:2.2em;background:var(--bl);opacity:.5;animation:fall linear infinite}
+.cf i:nth-child(3n){background:var(--cr);opacity:.35}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+</style>
+<section class="slide" data-s="cbday">
+  <div class="cf" id="cf"></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span id="cbtag">COACH BIRTHDAY</span></div>
+  <div class="cb" id="cb"></div>
+  <div class="foot"><div><b>Better. Together. Forever.</b></div><div class="dots"></div></div>
+</section>
+
+<section class="slide" data-s="bday">
+  <div class="rows"><div>HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY</div><div>HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY</div><div>HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY</div><div>HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY</div><div>HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY HAPPY BIRTHDAY</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span id="bwk">BIRTHDAYS THIS WEEK</span></div>
+  <div style="position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:4em;align-items:center">
+    <h1>HAPPY<br><em>BIRTHDAY</em></h1>
+    <div class="list" id="blist"></div>
+  </div>
+  <div class="foot"><div><b>Give them a high five in class</b></div><div class="dots"></div></div>
+</section>
+
+<style>
+.ms{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3em;align-items:center}
+.big{background:var(--bl);padding:2.6em 3em}
+.big .k{font:700 2.2em 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em}
+.big .n{font:400 11em/0.9 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.big .t{font:400 5em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.big .bar{height:1.1em;background:rgba(10,10,10,.35);margin-top:1.2em}.big .bar i{display:block;height:100%;background:var(--cr)}
+.side .k{font:700 2.2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.03em;margin-bottom:.4em}
+.side .r{display:flex;justify-content:space-between;align-items:baseline;border-top:.18em solid #2a2a2a;padding:.45em 0}
+.side .r b{font:400 4.2em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;font-weight:400}
+.side .r span{font:700 2.4em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu)}
+</style>
+<section class="slide" data-s="miles">
+  <div class="rows"><div>MILESTONES MILESTONES MILESTONES MILESTONES MILESTONES</div><div>MILESTONES MILESTONES MILESTONES MILESTONES MILESTONES</div><div>MILESTONES MILESTONES MILESTONES MILESTONES MILESTONES</div><div>MILESTONES MILESTONES MILESTONES MILESTONES MILESTONES</div><div>MILESTONES MILESTONES MILESTONES MILESTONES MILESTONES</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span>MILESTONES THIS WEEK</span></div>
+  <div style="position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:4em;align-items:center">
+    <h1>NICE<br><em>WORK</em></h1>
+    <div class="list" id="mlist"></div>
+  </div>
+  <div class="foot"><div><b>Results love consistency</b></div><div class="dots"></div></div>
+</section>
+
+<style>
+.ev{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2em}
+.card{border-top:.5em solid var(--bl);background:#141414;padding:1.5em 2.2em;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1em;align-items:center}
+.card .w{font:700 2.1em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.03em}
+.card .n{font:400 5em/0.95 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.card .x{font:600 2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu)}
+.card .c{text-align:center}
+.card .c b{display:block;font:400 7.5em/0.9 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.card .c span{font:700 1.8em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu)}
+.card .q{background:var(--cr);padding:.6em;width:10em;height:10em}
+.card .q svg,.card .q img,.card .q canvas{display:block;width:100%!important;height:100%!important}
+</style>
+<style>
+.su{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4.5em;align-items:center;min-height:0;height:100%}
+.su .k{font:700 2.4em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.05em}
+.su h2{font:400 12.5em/0.84 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;margin:.06em 0 .12em}
+.su h2 em{font-style:normal;color:var(--bl)}
+.su p{font:500 2.3em/1.35 Barlow,system-ui,sans-serif;color:#d8d7d2;max-width:22em}
+.su .cd{background:var(--bl);text-align:center;padding:.8em 1em}
+.su .cd b{display:block;font:400 10em/0.85 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.su .cd span{font:700 2.4em 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.05em}
+.su .pz{background:#141414;border-top:.4em solid var(--cr);padding:.9em 1.4em;margin-top:1em}
+.su .pz b{display:block;font:700 2.1em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.06em}
+.su .pz div{font:400 3em/1.05 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.su .pz i{display:block;font:normal 700 2.1em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu);margin-top:.5em;letter-spacing:.04em}
+.sul{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr);gap:4em;align-items:center;position:relative;min-height:0;height:100%}
+.sul h2{font:400 8.5em/0.84 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.sul h2 em{font-style:normal;color:var(--bl)}
+.sul .k{font:700 2.1em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--bl);letter-spacing:.05em;margin:.3em 0 .8em}
+.bt .r{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4em;gap:.8em;align-items:center;margin:.35em 0}
+.bt .r span{font:700 1.9em 'Barlow Condensed','Arial Narrow',sans-serif;white-space:nowrap}
+.bt .r i{display:block;height:1.2em;background:#222}.bt .r i u{display:block;height:100%;background:#4a4a48}
+.bt .r.lead i u{background:var(--bl)}
+.bt .r.lead span,.bt .r.lead b{color:var(--bl)}
+.bt .r b{font:400 2.7em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;text-align:right}
+.bt .h{font:700 1.9em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu);letter-spacing:.05em}
+.sun .h{font:700 2.2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu);letter-spacing:.05em;margin-bottom:.4em}
+.sun .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em 2.5em}
+.sun .g.dense{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sun .g div{border-top:.04em solid #2a2a2a;padding-top:.1em;font:400 4.4em/1 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sun .g div s{text-decoration:none;color:var(--bl);font-size:.7em;margin-left:.3em;vertical-align:.15em}
+.sun .g.dense div{font-size:3.4em}
+.sun .g.xdense{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em 1.8em} .sun .g.xdense div{font-size:2.8em}
+.sul>div{min-height:0}
+.sun .first{font:400 9em/0.9 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.sun .first em{font-style:normal;color:var(--bl)}
+</style>
+<section class="slide" data-s="showup">
+  <div class="rows"><div>SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP</div><div>SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP</div><div>SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP</div><div>SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP</div><div>SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP SHOW UP</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span id="sutag">SHOW UP</span></div>
+  <div id="subox" style="position:relative;min-height:0"></div>
+  <div class="foot"><div><b id="suline">3 classes a week. Every week counts.</b></div><div class="dots"></div></div>
+</section>
+
+<section class="slide" data-s="events">
+  <div class="rows"><div>COMING UP COMING UP COMING UP COMING UP COMING UP COMING UP</div><div>COMING UP COMING UP COMING UP COMING UP COMING UP COMING UP</div><div>COMING UP COMING UP COMING UP COMING UP COMING UP COMING UP</div><div>COMING UP COMING UP COMING UP COMING UP COMING UP COMING UP</div><div>COMING UP COMING UP COMING UP COMING UP COMING UP COMING UP</div></div>
+  <div class="top"><b>APACHE CROSSFIT</b><span>COMING UP</span></div>
+  <div class="ev" id="elist"></div>
+  <div class="foot"><div><b>Better. Together. Forever.</b></div><div class="dots"></div></div>
+</section>
+
+</div></div>
+
+<script>
+{
+/* DATA: updated from PushPress Core. Edit these lists to change the screen. */
+const DATA={
+  updated:"2026-12-30",
+  // today's training focus, written from the day's Train programming
+  focus:{date:"2026-12-31",
+    title:"BUILD YOUR ENGINE.<br><em>PULL AND JUMP.</em>",
+    skills:["CARDIO","STAMINA","STRENGTH","POWER","COORDINATION","ACCURACY","BALANCE"],
+    why:"Steady biking builds your engine while climbing deadlift reps build a strong back and hips. Box jumps train explosive legs and soft, controlled landings you use every day.",
+    line:"Steady bike. Strong pull."},
+  // forecast written by the nightly and 5 AM updates
+  weather:{date:"2026-12-31",
+    today:{hi:45,lo:21,cond:"sun",label:"SUNNY AND CALM",rain:0,gust:15},
+    line:"Sunny skies to close out 2026.",
+    next:[{day:"FRI",hi:48,lo:22,cond:"sun",rain:0},{day:"SAT",hi:45,lo:30,cond:"rain",rain:52},
+          {day:"SUN",hi:42,lo:23,cond:"sun",rain:9},{day:"MON",hi:42,lo:22,cond:"sun",rain:5}]},
+  // January Show Up theme: teaser before start, live leaderboard during. Nightly update fills week (this week's names at 3+ classes, s = weeks in a row) and battle (last full week, % of each class time who hit 3)
+  showup:{start:"2027-01-04",end:"2027-01-31",draw:"Sun Jan 31, 9:05 AM",
+    week:{start:"",names:[]},
+    battle:{label:"",list:[]}},
+  baf:{start:"2027-01-18",end:"2027-01-24",qr:"https://api.leadconnectorhq.com/widget/form/Kze2vlxlDU3DDPWihTQ1",
+    text:"Your friends train free all week. If they join, you both get $50 off."},
+  // nutrition tips, approved Dec 15 2026; a new one about every 2 to 3 days, in order, then repeats
+  tips:{start:"2026-12-15",list:[
+    {h:"PROTEIN AT EVERY MEAL",w:"It keeps you full longer and helps your muscles recover from class.",t:"Start breakfast with a palm of protein"},
+    {h:"BUILD YOUR PLATE",w:"Half veggies, a palm of protein, a fist of carbs and a thumb of fat.",t:"Build one plate this way"},
+    {h:"AIM FOR 30G OF FIBER",w:"Fiber supports digestion and steady energy, and most people get about half that.",t:"Add beans, berries or oats to one meal"},
+    {h:"HIT YOUR WATER GOAL",w:"Even mild dehydration drags down energy and focus.",t:"Drink a full glass before your coffee"},
+    {h:"WHOLE FOODS FIRST",w:"If it grew, swam, walked or flew, build around it.",t:"Swap one packaged snack for real food"},
+    {h:"PROTECT YOUR SLEEP",w:"Sleep is when the work you do in class turns into results.",t:"Screens off 30 minutes before bed"},
+    {h:"BALANCE YOUR SNACKS",w:"Pair a protein with a carb so it holds you over.",t:"Apple plus a cheese stick"},
+    {h:"FOOD BEFORE SUPPLEMENTS",w:"Most of what is in a pill bottle is already on a good plate.",t:"Eat a color you skipped yesterday"},
+    {h:"PLAN TWO DINNERS",w:"A little planning beats willpower on a busy night.",t:"Pick two dinners and shop for them"},
+    {h:"LIMIT ULTRA PROCESSED FOODS",w:"The fewer ingredients you can't pronounce, the better.",t:"Read one label"},
+    {h:"STRENGTH TRAIN 2 TO 3 TIMES A WEEK",w:"Muscle protects your joints, bones and metabolism as you age.",t:"You're already here. Nice."},
+    {h:"ONE HABIT AT A TIME",w:"Small wins stack. Don't try to fix everything this week.",t:"Pick one tip and own it"}]},
+  // Heavy Sweaters who have already hit their monthly goal (16 classes, or 10 for Strong For Life), from the Apache Gym Hub Committed Club page
+  hs:{month:"2026-12",names:["John D.","Joe S.","Rozalin T.","Taylor M.","Larry D.","Corrine G.","James T.","Kristen P.","Brian P.","Christian T.","Dave P.","Greg T.","Nina A.","Bill D.","Gracie C.","Amanda L.","Jaime A.","Matt H.","Tim L.","Joe C.","Jonathan K.","Megan W.","Angela K.","Cristina M.","Devyn R.","Gina M.","Jack V.","Jeff K.","Jimmy M.","John B.","Kerri Ann H.","Melina Z.","Scott L.","Tricia P.","Alex S.","Chad P.","Daniel K.","George S.","Jason J.","Lea F.","Lisa S.","Paul B.","Rachel L.","Scott G.","Alyson Z.","Angelo C.","Ashley E.","Chris F.","Jen T.","Joe M.","Kayma J.","Kelsey C.","Kylene D.","Michelle M.","Ryan P.","Salvatore V.","Bob R.","Judy D.","Ruth N.","John P.","Karen R.","Karen R.","Mike I.","Leanna S.","Gretchen D.","Cosette N.","Megan L.","Ryan B.","Mike N."]},
+  review:"https://g.page/r/CVsokmYzrOF7EBM/review",
+  // coach birthdays get a big slide on the day and a heads up the day before (never Mike, Cosette or Steve)
+  coachBdays:[],
+  birthdays:[
+    {name:"Melissa T.",date:"2026-12-31"}
+  ],
+  // milestones hit in the last 7 days: n is the class number (1 = first class)
+  milestones:[],
+  events:[
+    {name:"Christmas Eve Workout",when:"Thu Dec 24, 8:30 AM",date:"2026-12-24",note:"The more the merrier. Bring a friend"},
+    {name:"Closed Christmas Day",when:"Fri Dec 25",date:"2026-12-25",note:"Merry Christmas from Apache"},
+    {name:"New Year's Day Beach Workout",when:"Fri Jan 1, 9 AM",date:"2027-01-01",note:"Seaside Heights Beach at Hiering Ave. Sauna and hot drinks after"},
+    {name:"Show Up Starts",when:"Mon Jan 4",date:"2027-01-04",note:"3 classes a week all January. Every week you hit 3 is an entry"},
+    {name:"Bring a Friend Week",when:"Jan 18 to 24",date:"2027-01-18",note:"Your friends train free all week"},
+    {name:"Vision Board Potluck",when:"Sun Jan 24, 10:30 AM",date:"2027-01-24",note:"Free. Bring a healthy dish. Sign up by Jan 20",qr:"https://api.leadconnectorhq.com/widget/form/SDpe4AS2OKYtR8OIB9Pa"},
+    {name:"Show Up Live Drawing",when:"Sun Jan 31, 9:05 AM",date:"2027-01-31",note:"Between the Sunday classes. Grand prize winner picked live"}
+  ]
+};
+const QRS={"https://api.leadconnectorhq.com/widget/form/SDpe4AS2OKYtR8OIB9Pa": "<svg viewBox=\"0 0 39 39\" preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" width=\"39\" height=\"39\" class=\"segno\"><path fill=\"#f8f7f4\" d=\"M0 0h39v39h-39z\"/><path class=\"qrline\" stroke=\"#0a0a0a\" d=\"M1 1.5h7m1 0h2m2 0h2m1 0h5m2 0h1m1 0h3m1 0h1m1 0h7m-37 1h1m5 0h1m2 0h1m3 0h1m2 0h1m1 0h1m1 0h2m3 0h1m4 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m2 0h7m3 0h2m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h3m2 0h2m3 0h4m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h4m1 0h1m1 0h1m2 0h2m1 0h2m5 0h1m1 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m2 0h2m4 0h4m1 0h1m1 0h1m1 0h3m-29 1h1m3 0h1m1 0h4m5 0h1m2 0h2m2 0h4m2 0h6m2 0h1m-37 1h3m2 0h1m4 0h3m3 0h1m2 0h3m3 0h3m1 0h1m1 0h2m2 0h1m-36 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h3m2 0h1m1 0h3m1 0h2m-32 1h3m3 0h1m1 0h1m7 0h1m3 0h2m1 0h1m1 0h1m1 0h1m5 0h2m-32 1h3m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h4m4 0h3m3 0h2m-37 1h1m2 0h3m1 0h2m2 0h8m3 0h2m2 0h4m2 0h2m1 0h2m-37 1h1m1 0h5m4 0h1m2 0h2m2 0h1m1 0h4m3 0h1m1 0h1m1 0h4m-35 1h1m1 0h1m1 0h1m2 0h2m1 0h2m7 0h3m1 0h2m1 0h2m1 0h4m1 0h1m1 0h1m-34 1h2m1 0h4m5 0h2m3 0h1m3 0h2m2 0h3m1 0h4m-36 1h3m5 0h1m1 0h2m1 0h1m4 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-36 1h1m1 0h6m2 0h1m1 0h1m1 0h2m2 0h2m1 0h3m1 0h5m1 0h1m1 0h2m-35 1h5m8 0h1m1 0h7m1 0h1m2 0h2m1 0h1m4 0h2m-36 1h1m2 0h4m1 0h1m1 0h1m6 0h1m2 0h2m7 0h3m1 0h2m-32 1h3m2 0h2m1 0h1m2 0h3m1 0h1m1 0h2m1 0h1m1 0h4m2 0h2m-30 1h5m1 0h2m2 0h1m1 0h3m2 0h1m2 0h3m1 0h2m1 0h6m-36 1h1m1 0h2m1 0h1m5 0h1m1 0h2m2 0h2m1 0h1m1 0h1m4 0h1m2 0h3m1 0h1m-33 1h1m1 0h4m10 0h1m3 0h1m1 0h1m1 0h10m-36 1h2m1 0h1m1 0h1m2 0h7m1 0h1m2 0h3m2 0h1m2 0h2m1 0h1m1 0h1m-27 1h1m2 0h6m1 0h3m1 0h1m2 0h5m1 0h2m2 0h2m-31 1h2m1 0h3m2 0h3m2 0h2m2 0h3m3 0h2m2 0h1m2 0h2m-36 1h2m1 0h2m1 0h2m5 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h6m1 0h1m1 0h1m-29 1h2m3 0h1m1 0h3m5 0h1m2 0h1m1 0h1m3 0h1m-33 1h7m1 0h1m5 0h2m2 0h1m1 0h5m3 0h1m1 0h1m1 0h1m-33 1h1m5 0h1m3 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h1m3 0h5m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h6m3 0h1m3 0h2m2 0h7m1 0h1m-37 1h1m1 0h3m1 0h1m3 0h1m3 0h1m3 0h2m2 0h2m4 0h1m1 0h2m1 0h1m2 0h1m-37 1h1m1 0h3m1 0h1m4 0h3m1 0h1m1 0h3m2 0h2m1 0h2m2 0h2m3 0h1m-35 1h1m5 0h1m3 0h8m1 0h3m1 0h1m4 0h3m1 0h4m-36 1h7m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h4\"/></svg>", "https://api.leadconnectorhq.com/widget/form/Kze2vlxlDU3DDPWihTQ1": "<svg viewBox=\"0 0 39 39\" preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" width=\"39\" height=\"39\" class=\"segno\"><path fill=\"#f8f7f4\" d=\"M0 0h39v39h-39z\"/><path class=\"qrline\" stroke=\"#0a0a0a\" d=\"M1 1.5h7m3 0h1m2 0h2m3 0h2m1 0h1m1 0h3m1 0h1m2 0h7m-37 1h1m5 0h1m1 0h2m1 0h1m2 0h1m3 0h2m1 0h1m4 0h1m3 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m2 0h3m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m3 0h2m3 0h2m1 0h3m2 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m2 0h2m1 0h1m1 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h2m3 0h1m1 0h2m2 0h3m1 0h1m2 0h1m-27 1h1m5 0h1m1 0h3m1 0h1m5 0h1m1 0h11m2 0h3m-36 1h2m1 0h3m1 0h1m2 0h1m1 0h2m6 0h3m3 0h1m4 0h2m2 0h1m-34 1h1m2 0h2m1 0h3m3 0h1m5 0h2m1 0h3m1 0h1m2 0h1m3 0h3m-37 1h3m1 0h2m1 0h2m1 0h1m4 0h2m1 0h1m4 0h1m2 0h1m1 0h3m1 0h2m2 0h1m-35 1h2m2 0h4m1 0h2m1 0h1m4 0h1m4 0h1m2 0h2m1 0h2m4 0h1m-37 1h4m1 0h1m5 0h3m1 0h6m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m-37 1h1m1 0h2m1 0h2m3 0h1m1 0h2m1 0h3m2 0h2m2 0h1m2 0h3m1 0h3m1 0h2m-37 1h1m2 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3m10 0h2m1 0h3m-36 1h3m1 0h1m1 0h1m1 0h3m2 0h2m1 0h1m2 0h1m1 0h1m2 0h4m1 0h4m1 0h2m-36 1h2m1 0h1m14 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h2m2 0h2m-35 1h2m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m4 0h5m2 0h7m2 0h1m-36 1h1m3 0h1m3 0h5m5 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h1m-37 1h3m1 0h3m2 0h3m1 0h3m1 0h1m1 0h1m5 0h3m1 0h2m1 0h3m-35 1h2m1 0h3m1 0h2m1 0h2m2 0h2m2 0h6m1 0h3m4 0h1m1 0h1m-35 1h2m1 0h1m1 0h3m2 0h3m1 0h2m2 0h1m1 0h1m1 0h1m4 0h1m1 0h5m2 0h1m-37 1h3m6 0h2m1 0h5m3 0h2m1 0h2m3 0h1m1 0h4m1 0h2m-36 1h3m1 0h3m2 0h4m1 0h4m2 0h1m1 0h3m2 0h1m1 0h2m-32 1h4m3 0h1m1 0h1m1 0h2m3 0h1m4 0h1m2 0h3m1 0h4m1 0h1m-34 1h1m1 0h1m1 0h3m2 0h1m3 0h2m5 0h1m1 0h1m2 0h4m3 0h1m2 0h2m-37 1h1m1 0h3m3 0h1m2 0h3m1 0h1m4 0h1m1 0h1m1 0h1m1 0h7m1 0h1m1 0h1m-37 1h1m3 0h1m1 0h1m1 0h2m4 0h1m2 0h1m4 0h1m1 0h9m1 0h1m1 0h1m-29 1h2m4 0h4m1 0h2m2 0h1m4 0h1m3 0h1m-33 1h7m2 0h1m2 0h2m1 0h1m3 0h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m3 0h1m-37 1h1m5 0h1m2 0h3m3 0h6m1 0h1m4 0h2m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h4m1 0h1m2 0h1m1 0h1m4 0h7m1 0h1m1 0h1m-37 1h1m1 0h3m1 0h1m6 0h2m1 0h1m1 0h1m4 0h3m4 0h1m3 0h1m1 0h1m-37 1h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h2m2 0h1m5 0h2m1 0h1m4 0h4m-37 1h1m5 0h1m2 0h1m3 0h2m3 0h3m1 0h1m1 0h1m2 0h4m1 0h2m2 0h1m-37 1h7m1 0h2m1 0h2m1 0h3m1 0h1m1 0h1m2 0h2m2 0h2m1 0h2m4 0h1\"/></svg>", "https://g.page/r/CVsokmYzrOF7EBM/review": "<svg viewBox=\"0 0 31 31\" preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" width=\"31\" height=\"31\" class=\"segno\"><path fill=\"#f8f7f4\" d=\"M0 0h31v31h-31z\"/><path class=\"qrline\" stroke=\"#0a0a0a\" d=\"M1 1.5h7m1 0h2m1 0h2m1 0h1m3 0h1m3 0h7m-29 1h1m5 0h1m1 0h1m4 0h2m4 0h1m2 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h4m7 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h2m5 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m1 0h1m1 0h1m2 0h1m-17 1h1m2 0h6m1 0h1m1 0h1m1 0h4m3 0h1m2 0h1m1 0h3m-29 1h1m1 0h1m1 0h2m2 0h1m1 0h1m4 0h1m1 0h1m1 0h1m3 0h2m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h2m1 0h2m1 0h1m2 0h1m5 0h1m1 0h1m-27 1h1m1 0h3m2 0h3m1 0h2m1 0h6m1 0h1m1 0h3m2 0h1m-29 1h2m2 0h1m1 0h3m2 0h1m1 0h3m3 0h1m2 0h2m4 0h1m-29 1h1m3 0h2m5 0h1m1 0h4m5 0h7m-29 1h2m2 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m-29 1h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h2m2 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-29 1h1m1 0h1m1 0h1m1 0h4m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m-26 1h2m1 0h2m2 0h5m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m1 0h2m-28 1h3m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m3 0h1m3 0h1m1 0h1m2 0h1m-29 1h2m1 0h2m2 0h2m1 0h2m2 0h1m1 0h1m3 0h4m1 0h2m-27 1h3m1 0h3m1 0h1m2 0h4m1 0h1m2 0h9m-20 1h4m2 0h1m3 0h1m1 0h1m3 0h2m-26 1h7m1 0h1m1 0h3m1 0h2m4 0h1m1 0h1m1 0h2m-26 1h1m5 0h1m1 0h1m1 0h2m2 0h7m3 0h1m2 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m4 0h4m1 0h8m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h1m4 0h1m6 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h3m-29 1h1m5 0h1m4 0h2m1 0h1m7 0h2m1 0h2m1 0h1m-29 1h7m1 0h1m1 0h1m3 0h2m1 0h1m2 0h3m1 0h1\"/></svg>"};
+const SECONDS=12;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=new Date();today.setHours(0,0,0,0);
+const days=s=>Math.round((parse(s)-today)/864e5);
+const fmt=s=>parse(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase().replace(',','');
+
+const SK=["CARDIO","STAMINA","STRENGTH","FLEXIBILITY","POWER","SPEED","COORDINATION","AGILITY","BALANCE","ACCURACY"];
+const f=DATA.focus&&days(DATA.focus.date)===0?DATA.focus:null;
+if(f){document.getElementById('fz').innerHTML=`<div><div class="k">WHAT WE'RE TRAINING TODAY</div><h2>${f.title}</h2><p>${esc(f.why)}</p></div><div class="sk"><div class="h">THE 10 GENERAL PHYSICAL SKILLS</div>${SK.map(x=>`<div class="${f.skills.includes(x)?'on':''}">${x}</div>`).join('')}</div>`;document.getElementById('fline').textContent=f.line;}
+
+const IC={
+ sun:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#024AF8"/><g stroke="#024AF8" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g></svg>',
+ cloud:'<svg viewBox="0 0 64 64"><path d="M18 46h30a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-1 19z" fill="#F8F7F4"/></svg>',
+ partly:'<svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="11" fill="#024AF8"/><path d="M22 50h26a10 10 0 0 0 0-20 13 13 0 0 0-25 3 9 9 0 0 0-1 17z" fill="#F8F7F4"/></svg>',
+ rain:'<svg viewBox="0 0 64 64"><path d="M18 38h30a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-1 19z" fill="#F8F7F4"/><g stroke="#024AF8" stroke-width="4" stroke-linecap="round"><path d="M22 45l-3 8M33 45l-3 8M44 45l-3 8"/></g></svg>',
+ snow:'<svg viewBox="0 0 64 64"><path d="M18 38h30a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-1 19z" fill="#F8F7F4"/><g fill="#024AF8"><circle cx="22" cy="49" r="3"/><circle cx="33" cy="53" r="3"/><circle cx="44" cy="49" r="3"/></g></svg>'};
+const w=DATA.weather&&days(DATA.weather.date)===0?DATA.weather:null;
+if(w){const t=w.today;document.getElementById('wx').innerHTML=`<div><div class="k">${esc(fmt(w.date))} &nbsp;·&nbsp; TODAY'S HIGH</div><div class="t"><b>${t.hi}°</b>${IC[t.cond]||''}</div><div class="c">${esc(t.label)}</div><div class="m">LOW ${t.lo}° &nbsp;·&nbsp; ${t.rain}% RAIN &nbsp;·&nbsp; GUSTS ${t.gust} MPH</div></div><div class="wd">${w.next.map(d=>`<div><b>${esc(d.day)}</b>${IC[d.cond]||''}<span>${d.hi}°</span><i>LOW ${d.lo}°</i><i>${d.rain}% RAIN</i></div>`).join('')}</div>`;document.getElementById('wline').textContent=w.line;}
+
+const bf=DATA.baf,bd=bf?days(bf.start):-1,be=bf?days(bf.end):-1;
+const bafOn=bf&&be>=0&&bd<=45;
+if(bafOn){document.getElementById('baf').innerHTML=`<div><div class="k">${bd>0?'COMING SOON':'HAPPENING NOW'}</div><h2>BRING A<br><em>FRIEND WEEK</em></h2><p>${esc(bf.text)}</p></div><div><div class="cd">${bd>0?`<b>${bd}</b><span>${bd===1?'DAY TO GO':'DAYS TO GO'}</span>`:`<b>${be+1}</b><span>${be===0?'LAST DAY':'DAYS LEFT'}</span>`}</div>${bf.qr?`<div class="bq"><div class="q" id="bafq"></div><span>SCAN TO SIGN UP<br>A FRIEND</span></div>`:''}</div>`;if(bf.qr&&QRS[bf.qr])document.getElementById('bafq').innerHTML=QRS[bf.qr];}
+
+const SU=DATA.showup,sud=SU?days(SU.start):99,sue=SU?days(SU.end):-1;
+const suMode=!SU?'':(sud>0&&sud<=30?'tease':(sud<=0&&sue>=0?'live':''));
+const PZ=`<div class="pz"><b>THE GRAND PRIZE</b><div>4 FREE WEEKS OF MEMBERSHIP</div><div>4 WEEKS OF NUTRITION COACHING</div><div>A 30 MIN 1 ON 1 SKILL SESSION</div><i>LIVE DRAWING ${esc(SU?SU.draw.toUpperCase():'')}</i></div>`;
+if(suMode==='tease'){
+ document.getElementById('subox').innerHTML=`<div class="su"><div><div class="k">STARTS MONDAY, JANUARY 4</div><h2>SHOW<br><em>UP</em></h2><p>3 classes a week, all January. Every week you hit 3 is an entry to win the grand prize.</p></div><div><div class="cd"><b>${sud}</b><span>${sud===1?'DAY TO GO':'DAYS TO GO'}</span></div>${PZ}</div></div>`;
+ document.getElementById('sutag').textContent='3 CLASSES A WEEK';
+}else if(suMode==='live'){
+ const wk=Math.min(4,Math.floor(-sud/7)+1),ws=new Date(parse(SU.start).getTime()+(wk-1)*7*864e5),we=new Date(ws.getTime()+6*864e5);
+ const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
+ const W=SU.week&&SU.week.start===ymd(ws)?SU.week.names:[];
+ const B=SU.battle&&SU.battle.list?SU.battle.list:[],bmax=Math.max(1,...B.map(x=>x.p));
+ const bt=B.length?`<div class="bt"><div class="h">CLASS TIME BATTLE &nbsp;·&nbsp; ${esc((SU.battle.label||'').toUpperCase())}</div>${B.map(x=>`<div class="r${x.p===bmax?' lead':''}"><span>${esc(x.t)}</span><i><u style="width:${Math.max(2,x.p)}%"></u></i><b>${x.p}%</b></div>`).join('')}</div>`:`<p style="font:500 2.4em/1.35 Barlow,sans-serif;color:#d8d7d2">Hit 3 classes this week and get your name up here. Every week you hit 3 is a grand prize entry.</p>`;
+ const names=W.length?`<div class="sun"><div class="h">HIT 3 THIS WEEK &nbsp;·&nbsp; ${W.length} AND COUNTING</div><div class="g${W.length>36?' xdense':W.length>14?' dense':''}" id="sug">${W.map(x=>`<div>${esc(x.n)}${x.s>=2?`<s>${x.s} WKS</s>`:''}</div>`).join('')}</div></div>`:`<div class="sun"><div class="first">WHO HITS<br><em>3 FIRST?</em></div></div>`;
+ document.getElementById('subox').innerHTML=`<div class="sul"><div><h2>SHOW<br><em>UP</em></h2><div class="k">WEEK ${wk} OF 4 &nbsp;·&nbsp; ${md(ws)} TO ${md(we)}</div>${bt}</div>${names}</div>`;
+ document.getElementById('sutag').textContent='3 CLASSES A WEEK';
+ document.getElementById('suline').textContent='Every week you hit 3 is a grand prize entry';
+}
+const fitSU=()=>{const box=document.getElementById('subox'),sul=box&&box.querySelector('.sul');if(!sul)return;const g=document.getElementById('sug');const H=box.clientHeight;const tall=()=>Math.max(...[...sul.children].map(c=>c.scrollHeight));sul.style.fontSize='';if(g){g.style.fontSize='';let k=1;while(g.parentElement.scrollHeight>H&&k>.5){k-=.03;g.style.fontSize=k+'em'}}let s=1;while(tall()>H&&s>.5){s-=.03;sul.style.fontSize=s+'em'}};
+fitSU();if(document.fonts)document.fonts.ready.then(fitSU);addEventListener('resize',fitSU);
+
+const T=DATA.tips,tn=T&&T.list.length?T.list[((Math.floor(Math.max(0,-days(T.start))*2/5))%T.list.length)]:null;
+if(tn){document.getElementById('nt').innerHTML=`<div><div class="k">NUTRITION TIP</div><h2>${esc(tn.h)}</h2><p>${esc(tn.w)}</p></div><div class="td"><b>TODAY</b><span>${esc(tn.t)}</span></div>`;}
+
+const H=DATA.hs,hsOn=H&&H.names.length&&H.month===ymd(today).slice(0,7);
+if(hsOn){const l=document.getElementById('hsl');l.classList.toggle('dense',H.names.length>10);l.innerHTML=H.names.map(n=>`<div>${esc(n)}</div>`).join('');document.getElementById('hsm').textContent='HEAVY SWEATERS · '+today.toLocaleDateString('en-US',{month:'long'}).toUpperCase();}
+const fitHS=()=>{const l=document.getElementById('hsl');if(!l||!hsOn)return;const box=l.parentElement;let k=1;l.style.fontSize='';while(l.offsetHeight>box.clientHeight-8&&k>.4){k-=.03;l.style.fontSize=k+'em'}};
+fitHS();if(document.fonts)document.fonts.ready.then(fitHS);addEventListener('resize',fitHS);
+
+const RVV=[
+ {h:'LOVE IT<br><em>HERE?</em>',p:'A quick Google review helps more people in Toms River find us. It takes one minute.',row:'THANK YOU'},
+ {h:'GOT A<br><em>MINUTE?</em>',p:'Tell people what you love about Apache. Your review helps your future classmates find us.',row:'ONE MINUTE',blue:1},
+ {h:'TELL YOUR<br><em>STORY.</em>',p:'Got stronger? Found your people? Feel better than you have in years? Tell Toms River about it in a Google review.',row:'YOUR STORY',flip:1},
+ {h:'MADE A<br><em>DIFFERENCE?</em>',p:'If Apache has made a difference for you, a quick Google review means the world to us.',row:'\u2605 \u2605 \u2605 \u2605 \u2605',blue:1},
+ {h:'HELP A FRIEND<br><em>FIND US.</em>',p:'Someone out there is looking for a gym like this. Your review helps them find it.',row:'TOMS RIVER'}];
+{const wk=Math.floor((today-parse('2026-12-14'))/(7*864e5));const v=RVV[((wk%RVV.length)+RVV.length)%RVV.length];
+ document.getElementById('rvh').innerHTML=v.h;document.getElementById('rvp').textContent=v.p;
+ document.getElementById('rvrows').innerHTML=Array.from({length:5},()=>`<div>${Array(7).fill(v.row).join(' &nbsp; ')}</div>`).join('');
+ document.getElementById('rvs').classList.toggle('rvblue',!!v.blue);document.getElementById('rvbox').classList.toggle('rvflip',!!v.flip);}
+if(DATA.review&&QRS[DATA.review])document.getElementById('rvq').innerHTML=QRS[DATA.review];
+
+const CB=(DATA.coachBdays||[]).map(c=>({...c,d:days(c.date)})).filter(c=>c.d===0||c.d===1).sort((a,c)=>a.d-c.d)[0];
+if(CB){const nm=esc(CB.name.toUpperCase());
+ document.getElementById('cb').innerHTML=CB.d===0?`<div class="k">TODAY IS A BIG DAY</div><h2>HAPPY BIRTHDAY<em>COACH ${nm}</em></h2><p>${CB.note?CB.note.split('|').map(esc).join('<br>'):`Wish Coach ${esc(CB.name)} a happy birthday in class today.`}</p>`:`<div class="k">HEADS UP</div><h2>TOMORROW IS<em>COACH ${nm}'S BIRTHDAY</em></h2><p>Wish Coach ${esc(CB.name)} a happy birthday in class tomorrow.</p>`;
+ document.getElementById('cbtag').textContent=CB.d===0?'HAPPY BIRTHDAY':'COACH BIRTHDAY TOMORROW';
+ if(CB.d===0){const f=document.getElementById('cf');f.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*2.8+Math.random()*2).toFixed(1)}%;animation-duration:${(6+Math.random()*6).toFixed(1)}s;animation-delay:-${(Math.random()*10).toFixed(1)}s"></i>`).join('');}}
+
+const b=DATA.birthdays.filter(x=>days(x.date)>=-1&&days(x.date)<=6);
+document.getElementById('blist').classList.toggle('dense',b.length>8);
+document.getElementById('blist').innerHTML=b.map(x=>`<div class="row${days(x.date)===0?' today':''}"><span class="d">${days(x.date)===0?'TODAY':days(x.date)===1?'TOMORROW':esc(fmt(x.date))}</span><span class="n">${esc(x.name)}</span></div>`).join('');
+
+const ord=n=>n===1?'FIRST':n+(n%100>=11&&n%100<=13?'TH':({1:'ST',2:'ND',3:'RD'}[n%10]||'TH'));
+const m=DATA.milestones.filter(x=>days(x.date)<=0&&days(x.date)>=-7).sort((a,c)=>c.n-a.n);
+document.getElementById('mlist').classList.toggle('dense',m.length>8);
+document.getElementById('mlist').innerHTML=m.map(x=>`<div class="row"><span class="d">${ord(x.n)} CLASS</span><span class="n">${esc(x.name)}</span></div>`).join('');
+
+const ev=DATA.events.filter(x=>days(x.date)>=0).slice(0,4);
+document.getElementById('elist').innerHTML=ev.map((x,i)=>{const d=days(x.date);return `<div class="card"><div><div class="w">${esc(x.when).toUpperCase()}</div><div class="n">${esc(x.name)}</div><div class="x">${esc(x.note)}</div></div>${x.qr?`<div class="q" id="q${i}"></div>`:`<div class="c"><b>${d===0?'TODAY':d}</b><span>${d===0?'':d===1?'DAY TO GO':'DAYS TO GO'}</span></div>`}</div>`}).join('');
+ev.forEach((x,i)=>{if(x.qr&&QRS[x.qr])document.getElementById('q'+i).innerHTML=QRS[x.qr]});
+
+const slides=[...document.querySelectorAll('.slide')].filter(s=>!(s.dataset.s==='focus'&&!f)&&!(s.dataset.s==='cbday'&&!CB)&&!(s.dataset.s==='hs'&&!hsOn)&&!(s.dataset.s==='tip'&&!tn)&&!(s.dataset.s==='baf'&&!bafOn)&&!(s.dataset.s==='showup'&&!suMode)&&!(s.dataset.s==='wx'&&!w)&&!(s.dataset.s==='bday'&&!b.length)&&!(s.dataset.s==='miles'&&!m.length)&&!(s.dataset.s==='events'&&!ev.length));
+document.querySelectorAll('.slide').forEach(s=>{if(!slides.includes(s))s.remove()});
+let cur=0;
+const show=()=>{slides.forEach((s,i)=>{s.classList.toggle('on',i===cur);s.querySelector('.dots').innerHTML=slides.map((_,j)=>`<i class="${j===cur?'on':''}"></i>`).join('')})};
+const HOLD={focus:20,tip:15,review:8,cbday:15,showup:15};
+const next=()=>{setTimeout(()=>{cur=(cur+1)%slides.length;show();next()},(HOLD[slides[cur].dataset.s]||SECONDS)*1000)};
+show();next();
+setTimeout(()=>location.reload(),3*3600*1000);
+}
+</script>
+</body>
+</html>

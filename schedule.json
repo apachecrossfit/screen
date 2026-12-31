@@ -1,0 +1,321 @@
+{
+ "updated": "2026-12-31T17:39:29+00:00",
+ "source": "Core",
+ "days": {
+  "2026-12-29": [
+   {
+    "start": "06:00",
+    "end": "07:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "07:00",
+    "end": "08:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "Open Gym"
+   },
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "15:30",
+    "end": "16:30",
+    "name": "Open Gym"
+   },
+   {
+    "start": "16:30",
+    "end": "17:30",
+    "name": "CrossFit"
+   },
+   {
+    "start": "17:35",
+    "end": "18:35",
+    "name": "CrossFit"
+   },
+   {
+    "start": "18:40",
+    "end": "19:40",
+    "name": "CrossFit"
+   }
+  ],
+  "2026-12-30": [
+   {
+    "start": "05:00",
+    "end": "06:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "06:00",
+    "end": "07:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "07:00",
+    "end": "08:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "Open Gym"
+   },
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "10:30",
+    "end": "11:30",
+    "name": "Strong For Life"
+   },
+   {
+    "start": "15:30",
+    "end": "16:30",
+    "name": "Open Gym"
+   },
+   {
+    "start": "16:30",
+    "end": "17:30",
+    "name": "CrossFit"
+   },
+   {
+    "start": "17:35",
+    "end": "18:35",
+    "name": "CrossFit"
+   }
+  ],
+  "2026-12-31": [
+   {
+    "start": "06:00",
+    "end": "07:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "07:00",
+    "end": "08:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "Open Gym"
+   },
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "15:30",
+    "end": "16:30",
+    "name": "Open Gym"
+   },
+   {
+    "start": "16:30",
+    "end": "17:30",
+    "name": "CrossFit"
+   }
+  ],
+  "2027-01-01": [
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "New Year's Day Beach Workout @ Seaside Heights Beach at Hiering"
+   }
+  ],
+  "2027-01-02": [
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "09:15",
+    "end": "10:15",
+    "name": "CrossFit"
+   }
+  ],
+  "2027-01-03": [
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "09:15",
+    "end": "10:15",
+    "name": "CrossFit"
+   }
+  ],
+  "2027-01-04": [
+   {
+    "start": "05:00",
+    "end": "06:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "06:00",
+    "end": "07:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "07:00",
+    "end": "08:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "Open Gym"
+   },
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "10:30",
+    "end": "11:30",
+    "name": "Strong For Life"
+   },
+   {
+    "start": "16:30",
+    "end": "17:30",
+    "name": "CrossFit"
+   },
+   {
+    "start": "17:35",
+    "end": "18:35",
+    "name": "CrossFit"
+   },
+   {
+    "start": "18:40",
+    "end": "19:40",
+    "name": "CrossFit"
+   }
+  ],
+  "2027-01-05": [
+   {
+    "start": "06:00",
+    "end": "07:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "07:00",
+    "end": "08:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "Open Gym"
+   },
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "16:30",
+    "end": "17:30",
+    "name": "CrossFit"
+   },
+   {
+    "start": "17:35",
+    "end": "18:35",
+    "name": "CrossFit"
+   },
+   {
+    "start": "18:40",
+    "end": "19:40",
+    "name": "CrossFit"
+   }
+  ],
+  "2027-01-06": [
+   {
+    "start": "05:00",
+    "end": "06:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "06:00",
+    "end": "07:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "07:00",
+    "end": "08:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "Open Gym"
+   },
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "10:30",
+    "end": "11:30",
+    "name": "Strong For Life"
+   },
+   {
+    "start": "16:30",
+    "end": "17:30",
+    "name": "CrossFit"
+   },
+   {
+    "start": "17:35",
+    "end": "18:35",
+    "name": "CrossFit"
+   }
+  ],
+  "2027-01-07": [
+   {
+    "start": "06:00",
+    "end": "07:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "07:00",
+    "end": "08:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "08:00",
+    "end": "09:00",
+    "name": "Open Gym"
+   },
+   {
+    "start": "09:00",
+    "end": "10:00",
+    "name": "CrossFit"
+   },
+   {
+    "start": "16:30",
+    "end": "17:30",
+    "name": "CrossFit"
+   },
+   {
+    "start": "17:35",
+    "end": "18:35",
+    "name": "CrossFit"
+   },
+   {
+    "start": "18:40",
+    "end": "19:40",
+    "name": "CrossFit"
+   }
+  ]
+ }
+}
