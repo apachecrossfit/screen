@@ -220,6 +220,7 @@ h1 em{font-style:normal;color:var(--bl)}
 .card .x{font:600 2em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu)}
 .card .c{text-align:center}
 .card .c b{display:block;font:400 7.5em/0.9 'Bebas Neue',Oswald,Impact,'Arial Narrow',sans-serif}
+.card .c b.t{font-size:4.5em}
 .card .c span{font:700 1.8em 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--mu)}
 .card .q{background:var(--cr);padding:.6em;width:10em;height:10em}
 .card .q svg,.card .q img,.card .q canvas{display:block;width:100%!important;height:100%!important}
@@ -279,7 +280,7 @@ h1 em{font-style:normal;color:var(--bl)}
 {
 /* DATA: updated from PushPress Core. Edit these lists to change the screen. */
 const DATA={
-  updated:"2026-12-30",
+  updated:"2026-12-31",
   // today's training focus, written from the day's Train programming
   focus:{date:"2026-12-31",
     title:"BUILD YOUR ENGINE.<br><em>PULL AND JUMP.</em>",
@@ -287,11 +288,11 @@ const DATA={
     why:"Steady biking builds your engine while climbing deadlift reps build a strong back and hips. Box jumps train explosive legs and soft, controlled landings you use every day.",
     line:"Steady bike. Strong pull."},
   // forecast written by the nightly and 5 AM updates
-  weather:{date:"2026-12-31",
-    today:{hi:45,lo:21,cond:"sun",label:"SUNNY AND CALM",rain:0,gust:15},
-    line:"Sunny skies to close out 2026.",
-    next:[{day:"FRI",hi:48,lo:22,cond:"sun",rain:0},{day:"SAT",hi:45,lo:30,cond:"rain",rain:52},
-          {day:"SUN",hi:42,lo:23,cond:"sun",rain:9},{day:"MON",hi:42,lo:22,cond:"sun",rain:5}]},
+  weather:{date:"2027-01-01",
+    today:{hi:48,lo:22,cond:"sun",label:"SUNNY AND CALM",rain:0,gust:13},
+    line:"Sunny skies to kick off 2027.",
+    next:[{day:"SAT",hi:44,lo:31,cond:"rain",rain:49},{day:"SUN",hi:41,lo:24,cond:"sun",rain:2},
+          {day:"MON",hi:42,lo:22,cond:"sun",rain:0},{day:"TUE",hi:45,lo:26,cond:"partly",rain:3}]},
   // January Show Up theme: teaser before start, live leaderboard during. Nightly update fills week (this week's names at 3+ classes, s = weeks in a row) and battle (last full week, % of each class time who hit 3)
   showup:{start:"2027-01-04",end:"2027-01-31",draw:"Sun Jan 31, 9:05 AM",
     week:{start:"",names:[]},
@@ -313,13 +314,11 @@ const DATA={
     {h:"STRENGTH TRAIN 2 TO 3 TIMES A WEEK",w:"Muscle protects your joints, bones and metabolism as you age.",t:"You're already here. Nice."},
     {h:"ONE HABIT AT A TIME",w:"Small wins stack. Don't try to fix everything this week.",t:"Pick one tip and own it"}]},
   // Heavy Sweaters who have already hit their monthly goal (16 classes, or 10 for Strong For Life), from the Apache Gym Hub Committed Club page
-  hs:{month:"2026-12",names:["John D.","Joe S.","Rozalin T.","Taylor M.","Larry D.","Corrine G.","James T.","Kristen P.","Brian P.","Christian T.","Dave P.","Greg T.","Nina A.","Bill D.","Gracie C.","Amanda L.","Jaime A.","Matt H.","Tim L.","Joe C.","Jonathan K.","Megan W.","Angela K.","Cristina M.","Devyn R.","Gina M.","Jack V.","Jeff K.","Jimmy M.","John B.","Kerri Ann H.","Melina Z.","Scott L.","Tricia P.","Alex S.","Chad P.","Daniel K.","George S.","Jason J.","Lea F.","Lisa S.","Paul B.","Rachel L.","Scott G.","Alyson Z.","Angelo C.","Ashley E.","Chris F.","Jen T.","Joe M.","Kayma J.","Kelsey C.","Kylene D.","Michelle M.","Ryan P.","Salvatore V.","Bob R.","Judy D.","Ruth N.","John P.","Karen R.","Karen R.","Mike I.","Leanna S.","Gretchen D.","Cosette N.","Megan L.","Ryan B.","Mike N."]},
+  hs:{month:"2027-01",names:[]},
   review:"https://g.page/r/CVsokmYzrOF7EBM/review",
   // coach birthdays get a big slide on the day and a heads up the day before (never Mike, Cosette or Steve)
   coachBdays:[],
-  birthdays:[
-    {name:"Melissa T.",date:"2026-12-31"}
-  ],
+  birthdays:[],
   // milestones hit in the last 7 days: n is the class number (1 = first class)
   milestones:[],
   events:[
@@ -414,7 +413,7 @@ document.getElementById('mlist').classList.toggle('dense',m.length>8);
 document.getElementById('mlist').innerHTML=m.map(x=>`<div class="row"><span class="d">${ord(x.n)} CLASS</span><span class="n">${esc(x.name)}</span></div>`).join('');
 
 const ev=DATA.events.filter(x=>days(x.date)>=0).slice(0,4);
-document.getElementById('elist').innerHTML=ev.map((x,i)=>{const d=days(x.date);return `<div class="card"><div><div class="w">${esc(x.when).toUpperCase()}</div><div class="n">${esc(x.name)}</div><div class="x">${esc(x.note)}</div></div>${x.qr?`<div class="q" id="q${i}"></div>`:`<div class="c"><b>${d===0?'TODAY':d}</b><span>${d===0?'':d===1?'DAY TO GO':'DAYS TO GO'}</span></div>`}</div>`}).join('');
+document.getElementById('elist').innerHTML=ev.map((x,i)=>{const d=days(x.date);return `<div class="card"><div><div class="w">${esc(x.when).toUpperCase()}</div><div class="n">${esc(x.name)}</div><div class="x">${esc(x.note)}</div></div>${x.qr?`<div class="q" id="q${i}"></div>`:`<div class="c"><b${d===0?' class="t"':''}>${d===0?'TODAY':d}</b><span>${d===0?'':d===1?'DAY TO GO':'DAYS TO GO'}</span></div>`}</div>`}).join('');
 ev.forEach((x,i)=>{if(x.qr&&QRS[x.qr])document.getElementById('q'+i).innerHTML=QRS[x.qr]});
 
 const slides=[...document.querySelectorAll('.slide')].filter(s=>!(s.dataset.s==='focus'&&!f)&&!(s.dataset.s==='cbday'&&!CB)&&!(s.dataset.s==='hs'&&!hsOn)&&!(s.dataset.s==='tip'&&!tn)&&!(s.dataset.s==='baf'&&!bafOn)&&!(s.dataset.s==='showup'&&!suMode)&&!(s.dataset.s==='wx'&&!w)&&!(s.dataset.s==='bday'&&!b.length)&&!(s.dataset.s==='miles'&&!m.length)&&!(s.dataset.s==='events'&&!ev.length));
